@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animake Studios - Website Launcher</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            margin: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            box-shadow: 0 10px 20px rgba(108, 117, 125, 0.4);
+        }
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            border-radius: 5px;
+        }
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+            margin: 5px 0;
+        }
+        .code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+        .server-status {
+            margin: 20px 0;
+        }
+        .check-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            text-align: left;
+        }
+        .check-item::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 Animake Studios</h1>
+        <p class="subtitle">Website Launcher & Status Checker</p>
+        
+        <div id="status" class="status warning">
+            <div id="statusText">Checking website status...</div>
+        </div>
+
+        <div class="server-status" id="serverStatus" style="display:none;">
+            <h3>Server Status</h3>
+            <div class="check-item" id="checkIndex">index.html exists</div>
+            <div class="check-item" id="checkAssets">Assets folder exists</div>
+            <div class="check-item" id="checkJS">JavaScript files loaded</div>
+        </div>
+
+        <div style="margin: 30px 0;">
+            <a href="index.html" class="btn" id="launchBtn">🚀 Launch Website</a>
+            <button class="btn btn-secondary" onclick="checkServer()">🔄 Check Status</button>
+        </div>
+
+        <div class="info-box">
+            <h3>📋 Quick Start Guide</h3>
+            <p><strong>Option 1:</strong> Click "Launch Website" above (works if files are served via HTTP)</p>
+            <p><strong>Option 2:</strong> Use a local web server:</p>
+            <div class="code">
+                cd "C:\Users\saura\OneDrive\Desktop\animakestudios\animakestudios"<br>
+                python -m http.server 3000
+            </div>
+            <p>Then open: <strong>http://localhost:3000</strong></p>
+        </div>
+
+        <div class="info-box">
+            <h3>⚠️ Important Notes</h3>
+            <p>• The website needs to run through a web server (not file://)</p>
+            <p>• Missing images won't break the site - they'll be hidden gracefully</p>
+            <p>• All JavaScript and CSS files are properly linked</p>
+            <p>• Contact form will work when server is running</p>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            const statusText = document.getElementById('statusText');
+            statusDiv.className = 'status ' + type;
+            statusText.textContent = message;
+        }
+
+        function checkServer() {
+            updateStatus('Checking files...', 'warning');
+            
+            // Check if index.html exists
+            fetch('index.html', { method: 'HEAD' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('checkIndex').style.display = 'block';
+                        checkAssets();
+                    } else {
+                        throw new Error('index.html not found');
+                    }
+                })
+                .catch(error => {
+                    updateStatus('⚠️ Files need to be served via HTTP server. Use Python or Node.js server.', 'warning');
+                    document.getElementById('serverStatus').style.display = 'block';
+                });
+        }
+
+        function checkAssets() {
+            fetch('assets/css/main.css', { method: 'HEAD' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('checkAssets').style.display = 'block';
+                        checkJS();
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('checkAssets').textContent = '✗ Assets folder not found';
+                    document.getElementById('checkAssets').style.color = '#dc3545';
+                });
+        }
+
+        function checkJS() {
+            fetch('assets/js/jquery.min.js', { method: 'HEAD' })
+                .then(response => {
+                    if (response.ok) {
+                        document.getElementById('checkJS').style.display = 'block';
+                        updateStatus('✅ All files found! Website ready to launch.', 'success');
+                        document.getElementById('serverStatus').style.display = 'block';
+                    }
+                })
+                .catch(() => {
+                    document.getElementById('checkJS').textContent = '✗ JavaScript files not found';
+                    document.getElementById('checkJS').style.color = '#dc3545';
+                });
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', function() {
+            // Check if we're running via HTTP or file://
+            if (window.location.protocol === 'file:') {
+                updateStatus('⚠️ Open via HTTP server for full functionality', 'warning');
+                document.getElementById('launchBtn').onclick = function(e) {
+                    e.preventDefault();
+                    alert('Please use a web server:\n\npython -m http.server 3000\n\nThen open: http://localhost:3000');
+                };
+            } else {
+                checkServer();
+            }
+        });
+
+        // Check if server is running
+        fetch('index.html', { method: 'HEAD', cache: 'no-cache' })
+            .then(() => {
+                updateStatus('✅ Server detected! Ready to launch.', 'success');
+            })
+            .catch(() => {
+                updateStatus('⚠️ Start a web server to view the site properly', 'warning');
+            });
+    </script>
+</body>
+</html>
